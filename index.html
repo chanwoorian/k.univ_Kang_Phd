@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎓 아빠 졸업 축하해요!</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold2: #F0D080;
+    --cream: #FDF6E3;
+    --crimson: #8B0000;
+    --crimson2: #C41E3A;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: #8B0000;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(196,30,58,0.7) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 110%, rgba(40,0,0,0.9) 0%, transparent 55%);
+    color: var(--cream);
+    font-family: 'Noto Serif KR', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px 80px;
+  }
+  canvas { position:fixed; inset:0; pointer-events:none; z-index:999; }
+
+  .content {
+    position: relative; z-index:1;
+    display: flex; flex-direction: column; align-items: center;
+    width: 100%; max-width: 600px;
+  }
+
+  .seal {
+    width:72px; height:72px;
+    border:2px solid var(--gold); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; margin-bottom:28px;
+    box-shadow:0 0 24px rgba(201,168,76,0.4);
+    animation: spin 20s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .label {
+    font-size:0.75rem; letter-spacing:0.35em; color:var(--gold2);
+    margin-bottom:14px; opacity:0; animation: up 0.7s 0.2s forwards;
+  }
+  h1 {
+    font-family:'Playfair Display',serif; font-size:clamp(2rem,7vw,4.2rem);
+    font-weight:900; line-height:1.05; text-align:center;
+    background:linear-gradient(135deg,#fff8dc,var(--gold2),var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    opacity:0; animation: up 0.7s 0.4s forwards;
+  }
+  .divider {
+    display:flex; align-items:center; gap:14px;
+    width:100%; margin:28px 0; opacity:0; animation: up 0.7s 0.6s forwards;
+  }
+  .divider-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .divider span { color:var(--gold); font-size:1rem; }
+
+  /* Tiger */
+  .tiger-wrap {
+    cursor:pointer; margin-bottom:28px;
+    opacity:0; animation: up 0.8s 0.8s forwards;
+    position:relative; display:inline-block;
+  }
+  .tiger-wrap img {
+    width:clamp(170px,38vw,240px);
+    filter:drop-shadow(0 16px 40px rgba(0,0,0,0.5));
+    display:block;
+  }
+  .tiger-wrap.bounce img { animation: bounceAnim 0.5s ease; }
+  @keyframes bounceAnim {
+    0%,100%{transform:rotate(0) scale(1);}
+    20%{transform:rotate(-8deg) scale(1.07);}
+    40%{transform:rotate(7deg) scale(1.1);}
+    60%{transform:rotate(-5deg) scale(1.05);}
+    80%{transform:rotate(3deg) scale(1.02);}
+  }
+
+  .bubble {
+    position:absolute; top:-24px; right:-14px;
+    background:#fff; color:var(--crimson);
+    padding:10px 16px; border-radius:20px 20px 20px 4px;
+    font-size:0.95rem; font-weight:900; white-space:nowrap;
+    pointer-events:none;
+    box-shadow:0 4px 20px rgba(0,0,0,0.3);
+    opacity:0; transform:scale(0.5) translateY(10px);
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index:10;
+    will-change: opacity, transform;
+  }
+  .bubble.show { opacity:1; transform:scale(1) translateY(0); }
+
+  .name-kr {
+    font-size:clamp(1.6rem,5vw,2.4rem); font-weight:900;
+    color:var(--gold2); text-align:center;
+    opacity:0; animation: up 0.7s 1s forwards;
+  }
+  .name-en {
+    font-family:'Playfair Display',serif; font-style:italic;
+    font-size:clamp(0.95rem,2.5vw,1.15rem);
+    color:rgba(255,255,255,0.6); margin:4px 0 18px; letter-spacing:0.1em;
+    opacity:0; animation: up 0.7s 1.1s forwards;
+  }
+  .univ {
+    font-size:clamp(1rem,2.8vw,1.2rem); font-weight:700;
+    color:var(--cream); text-align:center;
+    opacity:0; animation: up 0.7s 1.15s forwards;
+  }
+  .dept {
+    font-size:0.82rem; letter-spacing:0.15em;
+    color:rgba(255,255,255,0.5); margin:5px 0 8px;
+    opacity:0; animation: up 0.7s 1.2s forwards;
+  }
+  .dept { margin-bottom: 28px; }
+
+  .typing {
+    font-size:clamp(1rem,2.6vw,1.1rem); line-height:2.1;
+    text-align:center; color:rgba(255,255,255,0.88);
+    min-height:120px; opacity:0; animation: up 0.7s 1.3s forwards;
+  }
+  .cursor {
+    display:inline-block; width:2px; height:1.1em;
+    background:var(--gold2); vertical-align:middle;
+    animation:blink 0.7s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .btn {
+    margin-top:36px; padding:15px 42px;
+    background:rgba(0,0,0,0.3); color:var(--gold2);
+    border:1.5px solid var(--gold); border-radius:50px;
+    font-family:'Noto Serif KR',serif; font-size:1rem;
+    font-weight:700; letter-spacing:0.08em; cursor:pointer;
+    transition:all 0.25s; box-shadow:0 0 28px rgba(0,0,0,0.3);
+    opacity:0; animation: up 0.7s 1.6s forwards;
+  }
+  .btn:hover { transform:translateY(-3px); background:rgba(0,0,0,0.5); }
+
+  .footer {
+    margin-top:40px; font-size:0.75rem;
+    color:rgba(255,255,255,0.25); letter-spacing:0.1em;
+    opacity:0; animation: up 0.7s 1.8s forwards;
+  }
+
+  @keyframes up {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="content">
+  <div class="seal">🎓</div>
+  <div class="label">KOREA UNIVERSITY · 2025</div>
+  <h1>Congratulations</h1>
+  <div class="divider">
+    <div class="divider-line"></div><span>✦</span><div class="divider-line"></div>
+  </div>
+
+  <div class="tiger-wrap" id="tigerWrap" onclick="onTigerClick()">
+    <img src="tiger.png" alt="고려대 호랑이">
+    <div class="bubble" id="bubble">🎉 축하해요 아빠!</div>
+  </div>
+
+  <div class="name-kr">강성권</div>
+  <div class="name-en">Sung Kwon Kang</div>
+  <div class="univ">고려대학교 기술경영학과 박사</div>
+  <div class="dept">Department of Technology Management</div>
+  <div class="typing" id="typing"><span class="cursor"></span></div>
+
+  <button class="btn" onclick="fireConfetti()">🎊 폭죽 터뜨리기!</button>
+  <div class="footer">호랑이를 눌러보세요 🐯</div>
+</div>
+
+<script>
+// Typing
+const msg = "아빠, 그동안 일과 공부를 병행하시며\n박사 학위까지 따셨네요.\n정말 멋져요.\n존경하고 진심으로 축하합니다.";
+const el = document.getElementById('typing');
+let i = 0;
+function type() {
+  if (i < msg.length) {
+    const ch = msg[i++];
+    const cur = el.querySelector('.cursor');
+    if (ch === '\n') { cur.before(document.createElement('br')); }
+    else { cur.before(document.createTextNode(ch)); }
+    setTimeout(type, ch === '\n' ? 420 : 65);
+  }
+}
+setTimeout(type, 1900);
+
+// Tiger
+const bubbleMsgs = ["🎉 축하해요 아빠!", "🐯 으르렁!", "🏫 고려대 최고!", "💛 사랑해요!", "🎓 박사님!"];
+let bIdx = 0, bouncing = false, bubbleTimer = null;
+
+function onTigerClick() {
+  const wrap = document.getElementById('tigerWrap');
+  const bub  = document.getElementById('bubble');
+
+  // clear any pending hide timer
+  if (bubbleTimer) clearTimeout(bubbleTimer);
+
+  bub.textContent = bubbleMsgs[bIdx++ % bubbleMsgs.length];
+  bub.classList.add('show');
+  bubbleTimer = setTimeout(() => { bub.classList.remove('show'); bubbleTimer = null; }, 2000);
+
+  if (!bouncing) {
+    bouncing = true;
+    wrap.classList.add('bounce');
+    setTimeout(() => { wrap.classList.remove('bounce'); bouncing = false; }, 500);
+  }
+  fireConfetti(50);
+}
+
+// Confetti
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+const COLORS = ['#C9A84C','#F0D080','#ffffff','#fff8dc','#ffaaaa','#C41E3A'];
+let parts = [], looping = false;
+
+function mkP(x,y){
+  return { x,y, vx:(Math.random()-.5)*12, vy:Math.random()*-14-3,
+    w:Math.random()*8+3, h:Math.random()*4+2,
+    color:COLORS[Math.floor(Math.random()*COLORS.length)],
+    rot:Math.random()*360, rotV:(Math.random()-.5)*10,
+    gravity:0.38, life:1 };
+}
+function fireConfetti(n=120){
+  const cx=window.innerWidth/2, cy=window.innerHeight*.25;
+  for(let i=0;i<n;i++) parts.push(mkP(cx+(Math.random()-.5)*120,cy));
+  if(!looping) loop();
+}
+function loop(){
+  looping=true;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  parts=parts.filter(p=>p.life>0.01);
+  if(!parts.length){ looping=false; return; }
+  for(const p of parts){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=p.gravity; p.rot+=p.rotV; p.life-=0.013;
+    ctx.save();
+    ctx.globalAlpha=Math.max(0,p.life);
+    ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+    ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+setTimeout(()=>fireConfetti(100),700);
+</script>
+</body>
+</html>
